@@ -1,4 +1,5 @@
 #include "control/lqr.h"
+#include <Arduino.h>
 
 // u = -K (x - ref), K from design/lqr_design.py
 static const float K[4] = {0, 0, 0, 0};

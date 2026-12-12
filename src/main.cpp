@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_timer.h>
 #include "common/config.h"
 #include "common/state.h"
 #include "sensors/imu.h"
@@ -9,10 +10,10 @@
 
 State x;
 State ref;
-IntervalTimer loopTimer;
+esp_timer_handle_t loopTimer;
 volatile bool tick = false;
 
-void onTick() { tick = true; }
+void onTick(void*) { tick = true; }
 
 void setup() {
   Serial.begin(115200);
@@ -20,7 +21,10 @@ void setup() {
   encodersInit();
   motorsInit();
   tofInit();
-  loopTimer.begin(onTick, 1000000.0f / LOOP_HZ);
+  esp_timer_create_args_t timerArgs = {};
+  timerArgs.callback = onTick;
+  esp_timer_create(&timerArgs, &loopTimer);
+  esp_timer_start_periodic(loopTimer, 1000000 / LOOP_HZ);
 }
 
 void loop() {
