@@ -3,12 +3,12 @@ from scipy.linalg import solve_continuous_are
 
 g = 9.81
 m = 0.30        # body mass (kg)
-M = 0.10        # both wheels combined, as equivalent mass (kg)
+M = 0.10495     # cart mass: wheels + whole bottom section, weighed together (kg)
 l = 0.04        # wheel axle to body center of mass (m)
 I = 0.0005      # body inertia about its own center of mass (kg m^2)
-r = 0.035       # wheel radius (m), same as WHEEL_RADIUS in config.h
+r = 0.033655    # wheel radius (m), 2.65 in diameter / 2, same as WHEEL_RADIUS in config.h
 V = 7.4         # battery voltage (V)
-R_m = 4.0       # motor winding resistance (ohm)
+R_m = 7.5       # motor winding resistance (ohm), measured
 kt = 0.01       # motor torque constant (N m / A), at the output shaft
 ke = 0.01       # back-EMF constant (V s / rad), at the output shaft
 

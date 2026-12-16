@@ -23,13 +23,12 @@ static bool readRaw(float& ax, float& az, float& gy){
     Wire.write(0x3B);
     if (Wire.endTransmission(false) != 0) return false;
     if (Wire.requestFrom((int)MPU_ADDR, 14) != 14) return false;
-    int16_t rax = (Wire.read() << 8) | Wire.read();
-    Wire.read(); Wire.read();
-    int16_t raz = (Wire.read() << 8) | Wire.read();
-    Wire.read(); Wire.read();
-    Wire.read(); Wire.read();
-    int16_t rgy = (Wire.read() << 8) | Wire.read();
-    Wire.read(); Wire.read();
+    // read into an array first: the order of two Wire.read() calls in one expression is not guaranteed
+    uint8_t b[14];
+    for (int i = 0; i < 14; i++) b[i] = Wire.read();
+    int16_t rax = (b[0] << 8) | b[1];
+    int16_t raz = (b[4] << 8) | b[5];
+    int16_t rgy = (b[10] << 8) | b[11];
     ax = rax / ACCEL_LSB_PER_G;
     az = raz / ACCEL_LSB_PER_G;
     gy = rgy / GYRO_LSB_PER_DPS * (PI / 180.0f);

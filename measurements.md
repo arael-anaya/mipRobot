@@ -6,8 +6,8 @@ Fill in the "Value" column, then copy each value to the file listed. Until then 
 
 | Value | Where it goes | How to measure | Value |
 |---|---|---|---|
-| Wheel radius (m) | `WHEEL_RADIUS` in `src/common/config.h`, `r` in `design/lqr_design.py` | Measure wheel diameter with calipers, including the rubber tire, and halve it. Better: roll the wheel one full turn on a table and measure the distance, then divide by 2π. | |
-| Counts per wheel revolution | `TICKS_PER_REV` in `src/common/config.h` | Print the raw count, turn the wheel exactly one revolution by hand, record the count. Repeat 5 times and average. This counts every edge on A and B (x4 decoding). | |
+| Wheel radius (m) | `WHEEL_RADIUS` in `src/common/config.h`, `r` in `design/lqr_design.py` | Given: 2.65 in diameter, so r = 0.033655 m (already entered). Optional check: roll the wheel one full turn on a table, expect about 211.5 mm (8.33 in). | 0.033655 |
+| Counts per wheel revolution | `TICKS_PER_REV` in `src/common/config.h` | Print the raw count, turn the wheel exactly one revolution by hand, record the count. Repeat 5 times and average. This counts every edge on A and B (x4 decoding). | 2142.8 (right wheel: 2092, 2130, 2151, 2131, 2210) |
 | Encoder direction, left wheel | `ENC_L_SIGN` in `src/common/config.h` | Roll the robot forward by hand. If the count goes down, flip the sign. | |
 | Encoder direction, right wheel | `ENC_R_SIGN` in `src/common/config.h` | Same as left. | |
 | Encoder logic high voltage (V) | Must be 3.3 V or less | Meter or scope on A and B while turning the wheel. | |
@@ -19,19 +19,19 @@ Fill in the "Value" column, then copy each value to the file listed. Until then 
 |---|---|---|---|
 | Motor direction, left | `MOTOR_L_SIGN` in `src/common/config.h` | Command a positive value with wheels off the ground. Forward should be the same as for the right wheel. | |
 | Motor direction, right | `MOTOR_R_SIGN` in `src/common/config.h` | Same as left. | |
-| Winding resistance (ohm) | `R_m` in `design/lqr_design.py` | Meter across the motor terminals, with the motor disconnected. Turn the shaft to a few positions and average, since brushed motors vary. | |
+| Winding resistance (ohm) | `R_m` in `design/lqr_design.py` | Meter across the motor terminals, with the motor disconnected. Turn the shaft to a few positions and average, since brushed motors vary. | 7.5 |
 | Stall current (A) | Must be under 3.2 A (README) | Battery voltage divided by winding resistance, or measure with a current limited supply. | |
-| Torque constant kt (N m / A) | `kt` in `design/lqr_design.py` | From the motor datasheet if you can identify it. Otherwise measure stall torque with a known lever arm at a known current, kt = torque / current. | |
-| Back-EMF constant ke (V s / rad) | `ke` in `design/lqr_design.py` | Spin the motor at a known speed and measure the open-circuit voltage, ke = voltage / angular speed (rad/s). For an ideal DC motor, ke is equal to kt in SI units, so you can check one against the other. | |
-| Gear ratio, motor to wheel | Affects `kt` and `ke` | Count motor turns per wheel turn. The `kt` and `ke` above must be at the **wheel** shaft, so multiply by this ratio if you measured at the motor. | |
+| Torque constant kt (N m / A) | `kt` in `design/lqr_design.py` | No datasheet exists. Set kt = ke (ideal DC motor, SI units) using the wheel-shaft ke below. | |
+| Back-EMF constant ke at the wheel shaft (V s / rad) | `ke` in `design/lqr_design.py` | Motor is hidden, so measure at the wheel. Wheels off the ground, drive at 100% duty, read battery voltage Vb and wheel speed w (rad/s) from the encoder (counts/s / TICKS_PER_REV * 2π). ke = (Vb - I0 * 7.5) / w, where I0 is the no-load current (skip the correction if you cannot measure it, the error is small). This includes the gearbox, so no gear ratio is needed. | |
+| Gear ratio, motor to wheel | Not needed | Skipped. The wheel-shaft ke above already includes it. | n/a |
 | Battery voltage under load (V) | `V` in `design/lqr_design.py` | Meter across the battery while the motors run. It sags from the no-load value. | |
 
 ## Robot body
 
 | Value | Where it goes | How to measure | Value |
 |---|---|---|---|
-| Body mass (kg) | `m` in `design/lqr_design.py` | Kitchen scale: whole robot, then subtract the wheels. | |
-| Wheel mass, both together (kg) | `M` in `design/lqr_design.py` | Weigh both wheels, plus the rotating gears if you can. This approximates their rotational inertia as extra mass. | |
+| Body mass (kg) | `m` in `design/lqr_design.py` | Wait until everything is soldered and assembled. Weigh the whole robot, then subtract the cart mass below. | |
+| Cart mass: wheels + bottom section (kg) | `M` in `design/lqr_design.py` | Wheels plus the whole bottom section, weighed together. | 0.10495 |
 | Center of mass height above the axle (m) | `l` in `design/lqr_design.py` | Balance the body on a knife edge or a pencil to find the COM, then measure from the axle line. Or hang it from two points and intersect the plumb lines. | |
 | Body inertia about its COM (kg m^2) | `I` in `design/lqr_design.py` | Swing it as a pendulum from a pivot at a known distance d from the COM, measure the period T, then I = m g d (T / 2π)^2 - m d^2 (small angles). Or estimate it as a box, I = m (w^2 + h^2) / 12. | |
 | Balance angle offset (rad) | `ref.theta` in `src/main.cpp` | Hold the robot where it balances by hand and read `theta`. If the IMU is not mounted level, the true upright is not zero. | |
@@ -52,7 +52,7 @@ Fill in the "Value" column, then copy each value to the file listed. Until then 
 | Loop time per iteration (us) | `LOOP_HZ` in `src/common/config.h` | Time one pass of `loop()` with `micros()`. It must be well under 5 ms at 200 Hz. | |
 | Encoder supply voltage | README | Check what the encoder board is meant to run from. Power it from 3V3. | |
 | IR LED drive on the encoder board | README | Check for a series resistor on the LED side before powering it. | |
-| ToF sensor model and interface | README, `src/sensors/tof.cpp` | Read the part number on the sensor. | |
+| Distance sensor model, supply and output range | README, `src/sensors/tof.cpp` | Looks like a Sharp GP2Y0A-series analog IR sensor (3-pin JST: red Vcc, black GND, yellow Vo). Not I2C. Check the label on the top or side of the case for the model. Power it from 5 V, meter Vo at a few known distances (a ruler and a flat card) to build a voltage-to-distance table. Keep Vo at or below 3.3 V into the ESP32. | |
 
 ## After K is computed
 

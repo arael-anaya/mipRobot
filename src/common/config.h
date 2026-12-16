@@ -38,6 +38,6 @@ constexpr float ENC_L_SIGN = 1.0f;    // flip so that driving forward counts up
 constexpr float ENC_R_SIGN = -1.0f;   // mirrored wheel, same idea as the motor
 
 // Robot
-constexpr float WHEEL_RADIUS = 0.0f;   // m
-constexpr float TICKS_PER_REV = 0.0f;
+constexpr float WHEEL_RADIUS = 0.033655f;   // m (2.65 in diameter / 2)
+constexpr float TICKS_PER_REV = 2142.8f;  // right wheel, mean of 5 hand turns
 constexpr float MAX_TILT = 0.5f;       // rad, cut motors beyond this

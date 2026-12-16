@@ -1,0 +1,6 @@
+# AI-GENERATED (Claude, Anthropic), Dec 14 2026. Install with:
+#   py -m pip install -r ai_generated/tools/requirements.txt
+pyserial>=3.5
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
