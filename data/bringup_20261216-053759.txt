@@ -1,0 +1,8 @@
+# motor test, wheels off the ground
+M,left,+0.25,dL=0,dR=0
+M,right,+0.25,dL=0,dR=0
+# both wheels should spin the robot's forward way; flip MOTOR_*_SIGN if not
+# motor test, wheels off the ground
+M,left,+0.25,dL=0,dR=0
+M,right,+0.25,dL=0,dR=0
+# both wheels should spin the robot's forward way; flip MOTOR_*_SIGN if not

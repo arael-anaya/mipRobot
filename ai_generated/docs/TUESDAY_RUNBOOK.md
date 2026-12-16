@@ -40,9 +40,10 @@ Type these single letters in the console, in order:
 | `i` | IMU axes stream. Tilt forward: which accel pair and which gyro axis move? `x` to stop | IMU axis, `IMU_SIGN` |
 | `g` | Gyro bias and noise at rest (keep still 2 s) | sanity check |
 | `t` | IMU read time vs the 5000 us budget | loop time |
-| `z` then `e` | Zero, then stream encoder counts. Turn each wheel exactly one turn by hand, 5 times. Roll forward: counts should go up | `TICKS_PER_REV`, `ENC_*_SIGN` |
+| `z` then `e` | Zero, then stream the left encoder count. Turn the left wheel exactly one turn by hand, 5 times. Roll forward: counts should go up | `TICKS_PER_REV`, `ENC_L_SIGN` |
 | `m` | **Wheels off the ground.** Each motor at +25% for a moment | `MOTOR_*_SIGN` |
-| `d` | **Wheels off the ground.** Smallest duty that starts each wheel | deadband (for the slides) |
+| `d` | **Wheels off the ground.** Smallest duty that starts the left wheel | deadband (for the slides) |
+| `r` | Distance sensor: card at a known distance, prints mV, distance, PASS/FAIL | calibration table in `src/sensors/tof.cpp` |
 | `x` | Stop everything | |
 
 Type `q` + Enter to leave the console. Then:

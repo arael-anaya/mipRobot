@@ -67,7 +67,7 @@ def bringup(a):
         print("I2C devices:", ", ".join(sorted(set(i2c))))
     if enc:
         last = enc[-1].split(",")
-        print(f"last encoder counts: L={last[2]} R={last[3]}")
+        print(f"last left encoder count: {last[-1]}")
     for g in gyro:
         print("gyro", g[2:])
     for d in dead:

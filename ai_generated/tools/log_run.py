@@ -11,6 +11,8 @@ Needs the balancing firmware with the AI telemetry hooks (AI_GENERATED.md).
   py ai_generated/tools/log_run.py --mode pid --test push --cmd "pid 12 0 1.3 0.08 0.14"
   py ai_generated/tools/log_run.py --raw            # serial console for bring-up
 
+In --raw mode Enter on an empty line sends "x" (stop), and so does quitting.
+
 While it runs:  Enter = mark a push / release,  q + Enter = stop,  Ctrl+C = stop.
 Anything else you type is sent to the robot as a command (e.g. "status").
 """
@@ -46,8 +48,8 @@ def pick_port(requested):
 
 
 def open_port(port, baud, reset):
-    ser = serial.Serial()
-    ser.port = port
+    # port can also be socket://192.168.4.1:23 for the robot's WiFi console
+    ser = serial.serial_for_url(port, do_not_open=True)
     ser.baudrate = baud
     ser.timeout = 0.1
     if not reset:
@@ -70,10 +72,14 @@ def keyboard(ser, state):
         except EOFError:
             return
         if line.strip().lower() == "q":
+            if state["raw"]:
+                send(ser, "x")
             state["stop"] = True
             return
         if line.strip() == "":
-            if not state["raw"]:
+            if state["raw"]:
+                send(ser, "x")  # panic stop
+            else:
                 send(ser, "mark")
                 state["marks"] += 1
                 print(f"  MARK {state['marks']} at {time.time() - state['t0']:.1f} s")
@@ -133,7 +139,8 @@ def main():
         send(ser, "start")
 
     print(f"Logging {port} -> {path}")
-    print("Enter = mark push/release, q + Enter = stop, other text = command to robot")
+    enter = "STOP motors" if args.raw else "mark push/release"
+    print(f"Enter = {enter}, q + Enter = quit, other text = command to robot")
     threading.Thread(target=keyboard, args=(ser, state), daemon=True).start()
 
     n_rows = 0
@@ -185,8 +192,7 @@ def main():
             pass
         finally:
             state["stop"] = True
-            if not args.raw:
-                send(ser, "stop")
+            send(ser, "x" if args.raw else "stop")
             time.sleep(0.2)
             ser.close()
 

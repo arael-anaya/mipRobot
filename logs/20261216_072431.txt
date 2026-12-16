@@ -1,0 +1,1 @@
+# connected to mip-robot, running the robot firmware
